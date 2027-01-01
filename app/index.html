@@ -3,8 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#0B0D12" media="(prefers-color-scheme: dark)" />
-  <meta name="theme-color" content="#F4F6FA" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#F5F6F8" />
   <meta name="color-scheme" content="dark light" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -13,6 +12,15 @@
   <meta name="format-detection" content="telephone=no" />
   <meta name="description" content="Control Finance: tus finanzas personales, claras y privadas." />
   <title>Control Finance</title>
+  <script>
+    // Aplica el tema antes de pintar (misma lógica que src/ui/theme.ts).
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("cf.theme"); } catch (e) {}
+      if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
   <link rel="icon" href="icon-192.png" />
   <link rel="apple-touch-icon" href="icon-180.png" />
 </head>
@@ -27,69 +35,69 @@
             <p class="eyebrow" id="greeting">Hola</p>
             <h1 id="user-name">David</h1>
           </div>
-          <button class="avatar-btn" data-action="tab" data-tab="perfil" aria-label="Ir a perfil">
+          <button class="avatar-btn" data-action="tab" data-tab="perfil" aria-label="Perfil y ajustes">
             <span id="avatar">D</span>
           </button>
         </header>
 
-        <article class="balance" data-action="tab" data-tab="movimientos" role="button" tabindex="0" aria-label="Ver movimientos">
-          <div class="balance-head">
-            <span class="balance-label" id="hero-label">Balance del mes</span>
-            <span class="trend" id="trend">—</span>
-          </div>
-          <p class="balance-amount" id="balance">$ 0</p>
-          <div class="balance-foot">
-            <span class="balance-sub" id="trend-sub">Sin datos del mes anterior</span>
-            <svg class="spark" id="spark" viewBox="0 0 150 44" aria-hidden="true">
-              <path id="spark-path" d="M2 40 L148 40" />
-              <circle id="spark-dot" cx="148" cy="40" r="3" />
-            </svg>
-          </div>
-        </article>
+        <div class="cols">
+          <div class="col">
+            <article class="balance" style="order:1">
+              <div class="balance-head">
+                <span class="balance-label" id="hero-label">Balance del mes</span>
+                <span class="trend" id="trend" hidden></span>
+              </div>
+              <p class="balance-amount" id="balance">$ 0</p>
+              <div class="balance-meter"><span id="hero-meter"></span></div>
+              <p class="balance-sub" id="hero-used"></p>
+              <dl class="balance-split">
+                <div><dt><span data-icon="arrowDown"></span>Ingresos</dt><dd id="hero-in">$ 0</dd></div>
+                <div><dt><span data-icon="arrowUp"></span>Gastos</dt><dd id="hero-out">$ 0</dd></div>
+              </dl>
+            </article>
 
-        <div class="quick">
-          <button class="quick-btn" data-action="add" data-type="expense">
-            <span class="quick-ico quick-ico--out" data-icon="arrowDown"></span>
-            <span>Gasto</span>
-          </button>
-          <button class="quick-btn" data-action="add" data-type="income">
-            <span class="quick-ico quick-ico--in" data-icon="arrowUp"></span>
-            <span>Ingreso</span>
-          </button>
-          <button class="quick-btn" data-action="tab" data-tab="movimientos">
-            <span class="quick-ico" data-icon="chart"></span>
-            <span>Historial</span>
-          </button>
+            <div class="quick" style="order:2">
+              <button class="btn primary" data-action="add" data-type="expense"><span data-icon="plus"></span>Gasto</button>
+              <button class="btn secondary" data-action="add" data-type="income"><span data-icon="plus"></span>Ingreso</button>
+            </div>
+
+            <section class="card" style="order:5">
+              <div class="card-head"><div><h2>Ritmo de gasto</h2><p class="caption">Lo que llevas gastado, comparado con el mes anterior</p></div></div>
+              <div id="home-pace"></div>
+            </section>
+
+            <section class="block" style="order:4">
+              <div class="section-head">
+                <h2>Recientes</h2>
+                <button class="link" data-action="tab" data-tab="movimientos">Ver todo</button>
+              </div>
+              <div class="card list" id="home-list"></div>
+              <div class="card empty" id="home-empty" hidden>
+                <p>Aún no tienes movimientos este mes.</p>
+                <button class="link" data-action="add" data-type="expense">Registra el primero</button>
+              </div>
+            </section>
+          </div>
+
+          <div class="col col--side">
+            <section class="card" style="order:3">
+              <div class="card-head"><h2>Meta de ahorro</h2><span class="caption tabular" id="goal-values">$ 0 / $ 0</span></div>
+              <div class="progress" role="progressbar" aria-label="Progreso de la meta" aria-valuemin="0" aria-valuemax="100"><span data-goal-bar></span></div>
+              <p class="caption" id="goal-caption"></p>
+              <p class="allowance"><strong class="tabular" id="allowance">$ 0</strong> <span id="allowance-text"></span></p>
+            </section>
+
+            <section class="card" style="order:6">
+              <div class="card-head"><h2>Presupuestos</h2><button class="link" data-action="tab" data-tab="plan">Ver plan</button></div>
+              <div id="home-budgets"></div>
+            </section>
+
+            <section class="card" id="home-upcoming-card" style="order:7" hidden>
+              <div class="card-head"><h2>Próximos</h2><button class="link" data-action="tab" data-tab="plan">Ver plan</button></div>
+              <div class="flush" id="home-upcoming"></div>
+            </section>
+          </div>
         </div>
-
-        <div class="section-head">
-          <h2>Recientes</h2>
-          <button class="link" data-action="tab" data-tab="movimientos">Ver todo</button>
-        </div>
-        <div class="card list" id="home-list"></div>
-        <div class="empty" id="home-empty" hidden>
-          <p>Aún no tienes movimientos este mes.</p>
-          <button class="link" data-action="add" data-type="expense">Registra el primero</button>
-        </div>
-
-        <section class="card goal">
-          <div class="row">
-            <div class="row-title"><span class="ico" data-icon="target"></span><strong>Meta de ahorro</strong></div>
-            <span class="muted tabular" id="goal-values">$ 0 / $ 0</span>
-          </div>
-          <div class="progress" role="progressbar" aria-label="Progreso de la meta">
-            <span id="goal-bar"></span>
-          </div>
-          <p class="caption" id="goal-caption">Define tu meta en Perfil</p>
-        </section>
-
-        <section class="card insight">
-          <span class="ico insight-ico" id="insight-icon" data-icon="spark"></span>
-          <div class="insight-body">
-            <p class="insight-title" id="insight-title">Sin gastos este mes</p>
-            <p class="caption" id="insight-text">Añade un gasto para ver en qué se va tu dinero.</p>
-          </div>
-        </section>
       </section>
 
       <!-- ============ MOVIMIENTOS ============ -->
@@ -98,50 +106,113 @@
           <h1>Movimientos</h1>
           <div class="month-nav">
             <button data-action="prev-month" aria-label="Mes anterior" data-icon="chevronLeft"></button>
-            <span id="month-label">—</span>
+            <span id="month-label" data-month-label aria-live="polite">—</span>
             <button data-action="next-month" aria-label="Mes siguiente" id="next-month" data-icon="chevronRight"></button>
           </div>
         </header>
 
-        <div class="segmented" role="tablist" aria-label="Filtrar movimientos">
-          <button role="tab" class="seg-btn active" data-filter="Todas">Todas</button>
-          <button role="tab" class="seg-btn" data-filter="Ingresos">Ingresos</button>
-          <button role="tab" class="seg-btn" data-filter="Gastos">Gastos</button>
+        <dl class="card summary">
+          <div><dt><i class="key key-in"></i>Ingresos</dt><dd id="sum-in">$ 0</dd></div>
+          <div><dt><i class="key key-out"></i>Gastos</dt><dd id="sum-out">$ 0</dd></div>
+          <div><dt>Balance</dt><dd id="sum-net">$ 0</dd></div>
+        </dl>
+
+        <div class="toolbar">
+          <label class="search">
+            <span data-icon="search"></span>
+            <input id="search" type="search" placeholder="Buscar en todos los meses" aria-label="Buscar movimientos en todos los meses" autocomplete="off" />
+          </label>
+          <div class="segmented" role="group" aria-label="Filtrar por tipo">
+            <button class="seg-btn active" data-filter="Todas">Todos</button>
+            <button class="seg-btn" data-filter="Ingresos">Ingresos</button>
+            <button class="seg-btn" data-filter="Gastos">Gastos</button>
+          </div>
+          <select class="select" id="category-filter" aria-label="Filtrar por categoría"></select>
         </div>
 
-        <div class="summary">
-          <div class="card stat-card">
-            <span class="stat-label"><span class="dot dot--in"></span>Ingresos</span>
-            <strong class="tabular income" id="sum-in">$ 0</strong>
-          </div>
-          <div class="card stat-card">
-            <span class="stat-label"><span class="dot dot--out"></span>Gastos</span>
-            <strong class="tabular expense" id="sum-out">$ 0</strong>
-          </div>
+        <p class="count"><strong id="count">0 registros</strong> <span id="count-note"></span></p>
+        <div class="card list" id="activity-list"></div>
+        <div class="card empty" id="activity-empty" hidden>
+          <p id="empty-text">No hay movimientos en este mes.</p>
+          <button class="link" id="empty-add" data-action="add" data-type="expense">Añadir uno</button>
+          <button class="link" id="empty-clear" data-action="clear-filters" hidden>Quitar filtros</button>
         </div>
+      </section>
 
-        <section class="card chart-card">
-          <div class="row">
-            <div>
-              <strong>Gastos por semana</strong>
-              <p class="caption" id="chart-sub">Sin gastos este mes</p>
-            </div>
-            <span class="tabular expense" id="chart-total">$ 0</span>
+      <!-- ============ ANÁLISIS ============ -->
+      <section class="screen" id="screen-analisis" data-screen="analisis">
+        <header class="topbar">
+          <h1>Análisis</h1>
+          <div class="month-nav">
+            <button data-action="prev-month" aria-label="Mes anterior" data-icon="chevronLeft"></button>
+            <span data-month-label aria-live="polite">—</span>
+            <button data-action="next-month" aria-label="Mes siguiente" data-icon="chevronRight"></button>
           </div>
-          <div class="chart" id="chart">
-            <div class="bars" id="bars"></div>
-            <div class="days" id="days"></div>
-          </div>
-        </section>
+        </header>
 
-        <div class="section-head">
-          <h2>Detalle</h2>
-          <span class="caption" id="count">0 registros</span>
+        <div class="kpis" id="kpis"></div>
+
+        <div class="charts">
+          <section class="card wide">
+            <div class="card-head"><div><h2>Ingresos y gastos</h2><p class="caption">Últimos seis meses. Toca un mes para analizarlo</p></div></div>
+            <div id="monthly-chart"></div>
+            <details class="data-table" id="monthly-table">
+              <summary>Ver como tabla</summary>
+              <table>
+                <thead><tr><th scope="col">Mes</th><th scope="col">Ingresos</th><th scope="col">Gastos</th><th scope="col">Balance</th></tr></thead>
+                <tbody id="monthly-rows"></tbody>
+              </table>
+            </details>
+          </section>
+
+          <section class="card">
+            <div class="card-head"><div><h2>En qué se va tu dinero</h2><p class="caption" id="cat-sub"></p></div></div>
+            <div class="cat-chart" id="cat-chart"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-head"><div><h2>Ritmo de gasto</h2><p class="caption">Gasto acumulado día a día</p></div></div>
+            <div id="pace-chart"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-head"><div><h2>Gasto por día</h2><p class="caption">Más intenso cuanto más gastaste</p></div></div>
+            <div class="heat" id="heat"></div>
+            <p class="heat-legend" aria-hidden="true">Menos <i data-level="0"></i><i data-level="1"></i><i data-level="2"></i><i data-level="3"></i><i data-level="4"></i> Más</p>
+          </section>
+
+          <section class="card">
+            <div class="card-head"><h2>Mayores gastos del mes</h2></div>
+            <div class="flush" id="top-list"></div>
+          </section>
         </div>
-        <div id="activity-list"></div>
-        <div class="empty" id="activity-empty" hidden>
-          <p>No hay movimientos en este mes.</p>
-          <button class="link" data-action="add" data-type="expense">Añadir uno</button>
+      </section>
+
+      <!-- ============ PLAN ============ -->
+      <section class="screen" id="screen-plan" data-screen="plan">
+        <header class="topbar"><h1>Plan</h1></header>
+
+        <p class="notice" id="prefs-notice" hidden>Tus presupuestos y recurrentes se guardan solo en este dispositivo. Para sincronizarlos, ejecuta de nuevo <code>supabase/schema.sql</code> en tu proyecto.</p>
+
+        <div class="cols cols--even">
+          <div class="col">
+            <section class="card">
+              <div class="card-head"><h2>Meta de ahorro del mes</h2><button class="link" data-action="tab" data-tab="perfil">Cambiar</button></div>
+              <p class="goal-big tabular" id="plan-goal-values"></p>
+              <div class="progress" role="progressbar" aria-label="Progreso de la meta" aria-valuemin="0" aria-valuemax="100"><span data-goal-bar></span></div>
+              <p class="caption" id="plan-goal-caption"></p>
+            </section>
+            <section class="card">
+              <div class="card-head"><div><h2>Presupuestos</h2><p class="caption tabular" id="budget-total"></p></div><button class="link" id="budget-edit" data-action="edit-budgets">Editar</button></div>
+              <div id="budget-list"></div>
+            </section>
+          </div>
+          <div class="col">
+            <section class="card">
+              <div class="card-head"><div><h2>Recurrentes</h2><p class="caption tabular" id="recurring-total"></p></div><button class="link" data-action="add-recurring">Añadir</button></div>
+              <div class="flush" id="recurring-list"></div>
+            </section>
+          </div>
         </div>
       </section>
 
@@ -166,6 +237,7 @@
           <div class="card stat"><strong class="tabular" id="stat-saved">$ 0</strong><span>Balance total</span></div>
         </div>
 
+        <div class="masonry">
         <section class="card" id="account-card" hidden>
           <div class="row">
             <div class="row-title"><span class="ico" data-icon="cloud"></span><strong>Cuenta y nube</strong></div>
@@ -207,7 +279,7 @@
             <div class="row-title"><span class="ico" data-icon="bolt"></span><strong>Atajo de iOS</strong></div>
             <span class="status-pill status-pill--accent">Beta</span>
           </div>
-          <p class="caption">Agrega gastos desde el Centro de Control sin abrir la app. Guía en <code>docs/atajo-ios.md</code>.</p>
+          <p class="caption">Agrega gastos desde el Centro de Control sin abrir la app. <a href="https://github.com/bydavidp/Control_Finance/blob/main/docs/atajo-ios.md" target="_blank" rel="noopener">Ver la guía</a>.</p>
           <div class="btn-row">
             <button class="btn secondary" data-action="gen-token" id="gen-token">Generar token</button>
           </div>
@@ -232,17 +304,31 @@
               <input id="input-name" maxlength="24" autocomplete="name" placeholder="Tu nombre" />
             </label>
             <label class="field">
-              <span>Meta de ahorro (COP)</span>
-              <input id="input-goal" type="number" inputmode="numeric" min="0" step="50000" placeholder="2000000" />
+              <span>Meta de ahorro mensual (COP)</span>
+              <input id="input-goal" data-money inputmode="numeric" placeholder="2.000.000" autocomplete="off" />
             </label>
+            <button class="btn primary" type="submit" id="save-settings">Guardar cambios</button>
           </form>
-          <button class="btn primary" data-action="save-settings">Guardar cambios</button>
+        </section>
+
+        <section class="card">
+          <div class="row-title"><span class="ico" data-icon="palette"></span><strong>Apariencia</strong></div>
+          <div class="segmented" role="group" aria-label="Tema">
+            <button class="seg-btn" data-action="theme" data-theme-set="auto">Automático</button>
+            <button class="seg-btn" data-action="theme" data-theme-set="light">Claro</button>
+            <button class="seg-btn" data-action="theme" data-theme-set="dark">Oscuro</button>
+          </div>
         </section>
 
         <section class="card list-card">
           <button class="data-row" data-action="export">
             <span class="ico" data-icon="download"></span>
             <span>Exportar copia de seguridad</span>
+            <span class="chev" data-icon="chevronRight"></span>
+          </button>
+          <button class="data-row" data-action="export-csv">
+            <span class="ico" data-icon="table"></span>
+            <span>Exportar a Excel (CSV)</span>
             <span class="chev" data-icon="chevronRight"></span>
           </button>
           <button class="data-row" data-action="import">
@@ -258,21 +344,30 @@
           <input type="file" id="import-file" accept="application/json,.json" hidden />
         </section>
 
-        <p class="version">Control Finance 0.3 · COP</p>
+        </div>
+
+        <p class="version">Control Finance 0.4 · COP</p>
       </section>
     </main>
 
     <nav class="tabbar" aria-label="Navegación principal">
-      <button class="tab" data-action="tab" data-tab="home" aria-label="Inicio">
+      <div class="side-brand"><span class="brand-mark">CF</span>Control Finance</div>
+      <button class="tab" data-action="tab" data-tab="home">
         <span class="tab-ico" data-icon="home"></span><span class="tab-label">Inicio</span>
       </button>
-      <button class="tab" data-action="tab" data-tab="movimientos" aria-label="Movimientos">
-        <span class="tab-ico" data-icon="chart"></span><span class="tab-label">Movimientos</span>
+      <button class="tab" data-action="tab" data-tab="movimientos">
+        <span class="tab-ico" data-icon="list"></span><span class="tab-label">Movimientos</span>
       </button>
-      <button class="tab-fab" data-action="add" data-type="expense" aria-label="Agregar movimiento">
-        <span data-icon="plus"></span>
+      <button class="tab-fab" data-action="add" data-type="expense" aria-label="Agregar movimiento" aria-keyshortcuts="n">
+        <span data-icon="plus"></span><span class="fab-label">Nuevo movimiento</span>
       </button>
-      <button class="tab" data-action="tab" data-tab="perfil" aria-label="Perfil">
+      <button class="tab" data-action="tab" data-tab="analisis">
+        <span class="tab-ico" data-icon="pie"></span><span class="tab-label">Análisis</span>
+      </button>
+      <button class="tab" data-action="tab" data-tab="plan">
+        <span class="tab-ico" data-icon="calendar"></span><span class="tab-label">Plan</span>
+      </button>
+      <button class="tab tab--side" data-action="tab" data-tab="perfil">
         <span class="tab-ico" data-icon="user"></span><span class="tab-label">Perfil</span>
       </button>
     </nav>
@@ -353,44 +448,52 @@
   <!-- ============ HOJAS ============ -->
   <div class="backdrop" id="backdrop" data-action="close-sheet" hidden></div>
 
-  <div class="sheet" id="sheet-add" role="dialog" aria-modal="true" aria-labelledby="add-title" hidden>
+  <div class="sheet" tabindex="-1" id="sheet-add" role="dialog" aria-modal="true" aria-labelledby="add-title" hidden>
     <div class="grab"></div>
     <div class="sheet-head">
       <h2 class="sheet-title" id="add-title">Nuevo gasto</h2>
       <button class="icon-btn" data-action="close-sheet" aria-label="Cerrar" data-icon="x"></button>
     </div>
 
-    <div class="segmented" id="type-seg">
-      <button class="seg-btn active" data-type="expense">Gasto</button>
-      <button class="seg-btn" data-type="income">Ingreso</button>
-    </div>
+    <form id="add-form" autocomplete="off">
+      <div class="segmented" id="type-seg">
+        <button type="button" class="seg-btn active" data-type="expense">Gasto</button>
+        <button type="button" class="seg-btn" data-type="income">Ingreso</button>
+      </div>
 
-    <label class="amount">
-      <span>$</span>
-      <input id="f-amount" type="number" inputmode="decimal" min="0" step="100" placeholder="0" aria-label="Monto" />
-    </label>
+      <label class="amount">
+        <span>$</span>
+        <input id="f-amount" inputmode="numeric" placeholder="0" aria-label="Monto en pesos" />
+      </label>
 
-    <label class="field">
-      <span>Descripción</span>
-      <input id="f-note" maxlength="40" placeholder="Ej. Almuerzo" autocomplete="off" />
-    </label>
+      <label class="field">
+        <span>Descripción</span>
+        <input id="f-note" maxlength="40" placeholder="Ej. Almuerzo" list="note-list" />
+        <datalist id="note-list"></datalist>
+      </label>
 
-    <div class="field-label">Categoría</div>
-    <div class="cats" id="cats"></div>
+      <div class="field-label" id="cats-label">Categoría</div>
+      <div class="cats" id="cats" role="group" aria-labelledby="cats-label"></div>
 
-    <label class="field">
-      <span>Fecha</span>
-      <input id="f-date" type="date" />
-    </label>
+      <label class="field">
+        <span>Fecha</span>
+        <input id="f-date" type="date" required />
+      </label>
 
-    <button class="btn primary" data-action="save-tx">Guardar movimiento</button>
-    <button class="btn ghost" data-action="close-sheet">Cancelar</button>
+      <label class="switch-row" id="repeat-field">
+        <span><strong>Repetir cada mes</strong><small id="repeat-hint"></small></span>
+        <input id="f-repeat" type="checkbox" role="switch" />
+      </label>
+
+      <button class="btn primary" type="submit" id="save-tx">Guardar movimiento</button>
+    </form>
   </div>
 
-  <div class="sheet sheet--auto" id="sheet-detail" role="dialog" aria-modal="true" aria-labelledby="d-meta" hidden>
+  <div class="sheet" tabindex="-1" id="sheet-detail" role="dialog" aria-modal="true" aria-labelledby="d-meta" hidden>
     <div class="grab"></div>
+    <button class="icon-btn sheet-x" data-action="close-sheet" aria-label="Cerrar" data-icon="x"></button>
     <div class="detail-top">
-      <span class="tx-ico" id="d-icon">E</span>
+      <span class="tx-ico" id="d-icon"></span>
       <div class="detail-main">
         <p class="detail-amount tabular" id="d-amount">$ 0</p>
         <p class="caption" id="d-meta">—</p>
@@ -401,11 +504,50 @@
       <div class="detail-row"><span>Fecha</span><strong id="d-date">—</strong></div>
       <div class="detail-row"><span>Tipo</span><strong id="d-type">—</strong></div>
     </div>
-    <button class="btn danger" data-action="delete-tx">Eliminar movimiento</button>
-    <button class="btn ghost" data-action="close-sheet">Cerrar</button>
+    <div class="btn-row">
+      <button class="btn primary" data-action="edit-tx"><span data-icon="edit"></span>Editar</button>
+      <button class="btn secondary" data-action="duplicate-tx"><span data-icon="copy"></span>Duplicar</button>
+    </div>
+    <button class="btn danger" data-action="delete-tx"><span data-icon="trash"></span>Eliminar</button>
   </div>
 
-  <div class="sheet" id="sheet-welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title" hidden>
+  <div class="sheet" tabindex="-1" id="sheet-budgets" role="dialog" aria-modal="true" aria-labelledby="budgets-title" hidden>
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="budgets-title">Presupuestos mensuales</h2>
+      <button class="icon-btn" data-action="close-sheet" aria-label="Cerrar" data-icon="x"></button>
+    </div>
+    <p class="caption">Deja en blanco las categorías que no quieras limitar.</p>
+    <form id="budget-form" autocomplete="off"></form>
+    <button class="btn primary sticky" type="submit" form="budget-form">Guardar presupuestos</button>
+  </div>
+
+  <div class="sheet" tabindex="-1" id="sheet-recurring" role="dialog" aria-modal="true" aria-labelledby="recurring-title" hidden>
+    <div class="grab"></div>
+    <button class="icon-btn sheet-x" data-action="close-sheet" aria-label="Cerrar" data-icon="x"></button>
+    <div class="detail-top">
+      <span class="tx-ico" id="r-icon"></span>
+      <div class="detail-main">
+        <h2 class="sheet-title" id="recurring-title"></h2>
+        <p class="caption" id="r-meta"></p>
+      </div>
+    </div>
+    <form id="recurring-form" autocomplete="off">
+      <label class="field"><span>Descripción</span><input id="r-note" maxlength="40" /></label>
+      <div class="field-pair">
+        <label class="field"><span>Monto</span><input id="r-amount" data-money inputmode="numeric" /></label>
+        <label class="field"><span>Día del mes</span><input id="r-day" type="number" inputmode="numeric" min="1" max="31" required /></label>
+      </div>
+      <p class="caption">Los cambios aplican desde el próximo registro. Los movimientos ya guardados no se modifican.</p>
+      <button class="btn primary" type="submit">Guardar cambios</button>
+    </form>
+    <div class="btn-row">
+      <button class="btn secondary" data-action="toggle-recurring" id="r-toggle">Pausar</button>
+      <button class="btn danger" data-action="delete-recurring">Eliminar</button>
+    </div>
+  </div>
+
+  <div class="sheet" tabindex="-1" id="sheet-welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title" hidden>
     <div class="grab"></div>
     <div class="brand-mark">CF</div>
     <h2 class="gate-title" id="welcome-title">Bienvenido a Control Finance</h2>
@@ -414,6 +556,17 @@
     <button class="btn secondary" data-action="welcome-demo">Probar con datos de ejemplo</button>
     <button class="btn ghost" data-action="welcome-blank">Empezar en blanco</button>
   </div>
+
+  <dialog class="confirm" id="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-body">
+    <form method="dialog">
+      <h2 class="sheet-title" id="confirm-title"></h2>
+      <p class="caption" id="confirm-body"></p>
+      <div class="btn-row">
+        <button class="btn secondary" value="cancel">Cancelar</button>
+        <button class="btn primary" value="ok" id="confirm-ok"></button>
+      </div>
+    </form>
+  </dialog>
 
   <div class="toast" id="toast" role="status" hidden></div>
 

@@ -1,8 +1,9 @@
 import { store } from "../store/store";
 import { totalsOf, distinctMonths } from "../domain/calc";
-import { compactMoney, signedMoney, initials } from "../domain/format";
+import { compactMoney, formatAmount, signedMoney, initials } from "../domain/format";
 import { cloud, STATUS_LABEL, type CloudStatus } from "../cloud/status";
 import { hasPin } from "../auth/pin";
+import { getTheme } from "../ui/theme";
 import { setText, setHidden, setInputValue } from "../ui/dom";
 
 const STATUS_CLASS: Record<CloudStatus, string> = {
@@ -29,12 +30,18 @@ export function renderProfile(): void {
   setText("#profile-name", name);
   setText("#profile-sub", cloud.enabled && cloud.uid ? cloud.email : "Datos guardados en este dispositivo");
   setInputValue("#input-name", name);
-  setInputValue("#input-goal", state.settings.goal ? String(state.settings.goal) : "");
+  setInputValue("#input-goal", formatAmount(state.settings.goal));
 
   setText("#stat-tx", String(state.transactions.length));
   setText("#stat-months", String(distinctMonths(state.transactions)));
   setText("#stat-saved", compactMoney(totals.balance));
   document.getElementById("stat-saved")?.setAttribute("title", signedMoney(totals.balance));
+
+  document.querySelectorAll<HTMLElement>("[data-theme-set]").forEach((b) => {
+    const on = b.dataset.themeSet === getTheme();
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-pressed", String(on));
+  });
 
   const logged = cloud.enabled && Boolean(cloud.uid);
   const label = cloud.enabled ? STATUS_LABEL[cloud.status] : "Local";

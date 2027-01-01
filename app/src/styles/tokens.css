@@ -1,74 +1,111 @@
 :root {
-  color-scheme: dark light;
+  color-scheme: dark;
 
-  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font: "Figtree Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
-  --radius-sm: 10px;
-  --radius: 16px;
-  --radius-lg: 22px;
-  --radius-xl: 28px;
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
 
-  --s1: 4px;
-  --s2: 8px;
-  --s3: 12px;
-  --s4: 16px;
-  --s5: 20px;
-  --s6: 24px;
-  --s8: 32px;
-
-  --tab-h: 64px;
-  --max-w: 480px;
+  --tab-h: 62px;
+  --side-w: 236px;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
-  --bg: #0B0D12;
-  --bg-elev: #12151C;
-  --surface: #161A23;
-  --surface-2: #1E2330;
-  --surface-3: #283042;
-  --line: rgba(255, 255, 255, 0.07);
-  --line-strong: rgba(255, 255, 255, 0.14);
-  --text: #F4F6FA;
-  --text-2: #AEB6C4;
-  --text-3: #7C8596;
-  --accent: #6C8EFF;
-  --accent-strong: #4F74F0;
-  --accent-soft: rgba(108, 142, 255, 0.16);
-  --income: #3CD39A;
-  --income-soft: rgba(60, 211, 154, 0.15);
-  --expense: #F4727F;
-  --expense-soft: rgba(244, 114, 127, 0.15);
-  --warning: #F5B94A;
-  --warning-soft: rgba(245, 185, 74, 0.15);
-  --hero-1: #3A63E6;
-  --hero-2: #1C3295;
-  --shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 14px 30px -20px rgba(0, 0, 0, 0.7);
-  --focus: 0 0 0 4px rgba(108, 142, 255, 0.35);
+  --bg: #0E1014;
+  --surface: #15181E;
+  --surface-2: #1F232B;
+  --surface-3: #2C313B;
+  --line: #262B34;
+  --line-strong: #3A404C;
+  --text: #EEF0F4;
+  --text-2: #B3BAC6;
+  --text-3: #8E96A4;
+  --accent: #7C9BFF;
+  --accent-fill: #3A63E6;
+  --accent-soft: #1D2745;
+  --on-accent: #FFFFFF;
+  --hero: #2545B8;
+  --income: #2CC9A0;
+  --danger: #FF7F86;
+  --danger-fill: #C93843;
+  --danger-soft: #34191D;
+  --warning: #F0B43C;
+  --warning-soft: #33280F;
+  --ok-soft: #10302A;
+  --shadow-pop: 0 16px 40px -12px rgba(0, 0, 0, 0.7);
+  --focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+
+  /* Gráficos. Pasos validados para daltonismo sobre --surface en cada tema. */
+  --chart-in: #12A886;
+  --chart-out: #E8693F;
+  --chart-prev: #7B8494;
+  --chart-grid: #262B34;
+  --chart-axis: #454C59;
+  --cat-1: #338CED;
+  --cat-2: #E76624;
+  --cat-3: #00A888;
+  --cat-4: #D28E05;
+  --cat-5: #E24D8B;
+  --cat-6: #0AAC23;
+  --cat-7: #9887EF;
+  --cat-8: #EB6263;
+  --cat-other: #7B8494;
+  --heat-1: #1757AC;
+  --heat-2: #2370CD;
+  --heat-3: #519CED;
+  --heat-4: #9DC8F7;
+  --heat-ink-1: #FFFFFF;
+  --heat-ink-2: #FFFFFF;
+  --heat-ink-3: #0B0D12;
+  --heat-ink-4: #0B0D12;
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    --bg: #F2F4F8;
-    --bg-elev: #FFFFFF;
-    --surface: #FFFFFF;
-    --surface-2: #EEF1F6;
-    --surface-3: #E2E7F0;
-    --line: rgba(15, 23, 42, 0.07);
-    --line-strong: rgba(15, 23, 42, 0.14);
-    --text: #0F172A;
-    --text-2: #475569;
-    --text-3: #7B8698;
-    --accent: #3566F2;
-    --accent-strong: #2753D6;
-    --accent-soft: rgba(53, 102, 242, 0.11);
-    --income: #059669;
-    --income-soft: rgba(5, 150, 105, 0.11);
-    --expense: #E11D48;
-    --expense-soft: rgba(225, 29, 72, 0.09);
-    --warning: #B7791F;
-    --warning-soft: rgba(183, 121, 31, 0.13);
-    --hero-1: #3B6BF5;
-    --hero-2: #1F3FB0;
-    --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 26px -18px rgba(15, 23, 42, 0.25);
-    --focus: 0 0 0 4px rgba(53, 102, 242, 0.25);
-  }
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #F5F6F8;
+  --surface: #FFFFFF;
+  --surface-2: #EEF0F4;
+  --surface-3: #DFE3EA;
+  --line: #E4E7EC;
+  --line-strong: #C9CFD9;
+  --text: #12161F;
+  --text-2: #465063;
+  --text-3: #646E80;
+  --accent: #2B56DB;
+  --accent-fill: #2B56DB;
+  --accent-soft: #E8EEFD;
+  --hero: #2547C4;
+  --income: #067A5F;
+  --danger: #C02433;
+  --danger-fill: #C02433;
+  --danger-soft: #FCEBEC;
+  --warning: #8A5A00;
+  --warning-soft: #FDF3DC;
+  --ok-soft: #E0F4EE;
+  --shadow-pop: 0 16px 40px -12px rgba(18, 22, 31, 0.28);
+
+  --chart-in: #0E9F7E;
+  --chart-out: #F06A3C;
+  --chart-prev: #98A1B0;
+  --chart-grid: #E9ECF0;
+  --chart-axis: #C3C9D3;
+  --cat-1: #257DE0;
+  --cat-2: #F47230;
+  --cat-3: #00B894;
+  --cat-4: #F2A600;
+  --cat-5: #EE7FAC;
+  --cat-6: #008A17;
+  --cat-7: #6A4CE2;
+  --cat-8: #EC4647;
+  --cat-other: #8A93A3;
+  --heat-1: #9DC8F7;
+  --heat-2: #519CED;
+  --heat-3: #2370CD;
+  --heat-4: #0F4A96;
+  --heat-ink-1: #0B0D12;
+  --heat-ink-2: #0B0D12;
+  --heat-ink-3: #FFFFFF;
+  --heat-ink-4: #FFFFFF;
 }

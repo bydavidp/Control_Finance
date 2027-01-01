@@ -33,7 +33,7 @@ export function capitalize(text: string): string {
 }
 
 export function money(n: number): string {
-  return "$ " + Math.round(Math.abs(n)).toLocaleString("es-CO");
+  return "$\u00A0" + Math.round(Math.abs(n)).toLocaleString("es-CO");
 }
 
 export function signedMoney(n: number): string {
@@ -45,14 +45,14 @@ export function compactMoney(n: number): string {
   const abs = Math.abs(n);
   if (abs >= 1_000_000) {
     const value = (abs / 1_000_000).toFixed(2).replace(/\.?0+$/, "").replace(".", ",");
-    return `${sign}$ ${value} M`;
+    return `${sign}$\u00A0${value}\u00A0M`;
   }
-  if (abs >= 1000) return `${sign}$ ${Math.round(abs / 1000)} k`;
+  if (abs >= 1000) return `${sign}$\u00A0${Math.round(abs / 1000)}\u00A0k`;
   return sign + money(abs);
 }
 
 export function shortAmount(n: number): string {
-  if (n >= 1_000_000) return (n / 1_000_000).toFixed(1).replace(".", ",") + "M";
+  if (n >= 1_000_000) return (n / 1_000_000).toFixed(1).replace(".0", "").replace(".", ",") + "M";
   if (n >= 1000) return Math.round(n / 1000) + "k";
   return String(Math.round(n));
 }
@@ -63,7 +63,8 @@ export function dateLabel(dateStr: string, today = todayISO()): string {
   yesterday.setDate(yesterday.getDate() - 1);
   if (dateStr === isoDate(yesterday)) return "Ayer";
   const d = parseDate(dateStr);
-  return `${d.getDate()} ${(MONTHS[d.getMonth()] ?? "").slice(0, 3)}`;
+  const year = dateStr.slice(0, 4) === today.slice(0, 4) ? "" : ` ${d.getFullYear()}`;
+  return `${d.getDate()} ${(MONTHS[d.getMonth()] ?? "").slice(0, 3)}${year}`;
 }
 
 export function initials(name: string): string {
@@ -79,5 +80,33 @@ export function esc(value: unknown): string {
 
 export function uid(): string {
   if (crypto.randomUUID) return crypto.randomUUID();
-  return "tx-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
+  const hex = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  return toUuid(hex);
 }
+
+/** Da formato de UUID v4 a 32 caracteres hexadecimales. */
+export function toUuid(hex: string): string {
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-a${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
+}
+
+export const isUuid = (id: string): boolean =>
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+
+/** Interpreta un monto en pesos escrito o pegado: "25.000", "25,000" o "25.000,50". */
+export function parseAmount(text: string): number {
+  const whole = text.replace(/,(?=\d{3}(\D|$))/g, "").replace(/,.*$/, "");
+  return Number(whole.replace(/\D/g, "").slice(0, 12)) || 0;
+}
+
+export const formatAmount = (n: number): string => (n > 0 ? n.toLocaleString("es-CO") : "");
+
+/** Texto sin tildes ni mayúsculas, para buscar. */
+export const fold = (text: string): string =>
+  text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+
+export const daysInMonth = (month: string): number => {
+  const [y = 1970, m = 1] = month.split("-").map(Number);
+  return new Date(y, m, 0).getDate();
+};
+
+export const percent = (ratio: number): string => `${Math.round(ratio * 100)} %`;

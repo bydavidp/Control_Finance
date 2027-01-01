@@ -18,6 +18,8 @@ export const cloud = {
   channel: null as RealtimeChannel | null,
   quickToken: "",
   hasQuickToken: false,
+  /** null: aún no se sabe; false: falta la columna profiles.prefs. */
+  prefsSupported: null as boolean | null,
   unlocked: false,
   passwordFallback: false,
   recovery: false,

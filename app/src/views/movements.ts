@@ -1,66 +1,64 @@
 import { store } from "../store/store";
-import type { Transaction } from "../domain/types";
-import { monthTransactions, totalsOf, weeklyExpenses, groupByDay } from "../domain/calc";
-import { money, monthName, capitalize, currentMonth, dateLabel, shortAmount } from "../domain/format";
-import { setText, setHidden } from "../ui/dom";
-import { txRow } from "./home";
+import { filterTransactions, groupByDay, monthTransactions, totalsOf } from "../domain/calc";
+import { CATEGORIES } from "../domain/categories";
+import { capitalize, currentMonth, dateLabel, esc, money, monthName, signedMoney } from "../domain/format";
+import { setHidden, setHtml, setInputValue, setText } from "../ui/dom";
+import { txRow } from "./parts";
+
+const MAX_ROWS = 300;
+
+export function renderMonthNav(): void {
+  const { month } = store.ui;
+  document.querySelectorAll("[data-month-label]").forEach((el) => {
+    el.textContent = capitalize(monthName(month, true));
+  });
+  document.querySelectorAll<HTMLButtonElement>("[data-action='next-month']").forEach((b) => {
+    b.disabled = month >= currentMonth();
+  });
+}
 
 export function renderMovements(): void {
   const { state, ui } = store;
-  const list = monthTransactions(state.transactions, ui.month);
-  const { income, expense } = totalsOf(list);
-
-  setText("#month-label", capitalize(monthName(ui.month, true)));
-  const next = document.getElementById("next-month") as HTMLButtonElement | null;
-  if (next) next.disabled = ui.month >= currentMonth();
+  renderMonthNav();
+  const { income, expense, balance } = totalsOf(monthTransactions(state.transactions, ui.month));
   setText("#sum-in", money(income));
   setText("#sum-out", money(expense));
-
-  renderChart(list, ui.month);
-  renderList(list);
+  setText("#sum-net", signedMoney(balance));
 
   document.querySelectorAll<HTMLElement>(".seg-btn[data-filter]").forEach((b) => {
     const on = b.dataset.filter === ui.filter;
     b.classList.toggle("active", on);
-    b.setAttribute("aria-selected", String(on));
+    b.setAttribute("aria-pressed", String(on));
   });
-}
+  setInputValue("#search", ui.query);
+  renderCategorySelect();
 
-function renderChart(list: Transaction[], month: string): void {
-  const { weeks, total, peak, expenseCount } = weeklyExpenses(list, month);
-  const max = Math.max(...weeks, 0);
+  const rows = filterTransactions(state.transactions, ui);
+  const searching = ui.query.trim() !== "";
+  setHtml("#activity-list", groupByDay(rows.slice(0, MAX_ROWS)).map((group) => `
+    <section class="day-group">
+      <h3 class="day-label"><span>${esc(dateLabel(group.date))}</span>${group.items.length > 1 ? `<span class="tabular">${signedMoney(totalsOf(group.items).balance)}</span>` : ""}</h3>
+      ${group.items.map((t) => txRow(t, false)).join("")}
+    </section>`).join(""));
 
-  setText("#chart-total", money(total));
-  setText("#chart-sub", total
-    ? `${monthName(month)} · ${expenseCount} gasto${expenseCount === 1 ? "" : "s"}`
-    : "Sin gastos este mes");
-
-  const bars = document.getElementById("bars");
-  if (bars) {
-    bars.innerHTML = weeks.map((value, i) => {
-      const height = max > 0 ? Math.max(value > 0 ? 6 : 2, (value / max) * 100) : 2;
-      const label = i === peak ? `<span class="bar-label">${shortAmount(value)}</span>` : "";
-      return `<div class="bar${i === peak ? " is-peak" : ""}" style="--h:${height}%">${label}</div>`;
-    }).join("");
-  }
-  const days = document.getElementById("days");
-  if (days) days.innerHTML = weeks.map((_, i) => `<span>S${i + 1}</span>`).join("");
-}
-
-function renderList(list: Transaction[]): void {
-  const { ui } = store;
-  const rows = ui.filter === "Todas"
-    ? list
-    : list.filter((t) => t.type === (ui.filter === "Ingresos" ? "income" : "expense"));
-
-  const container = document.getElementById("activity-list");
-  if (container) {
-    container.innerHTML = groupByDay(rows).map((group) => `
-      <div class="day-group">
-        <p class="day-label">${dateLabel(group.date)}</p>
-        <div class="card list">${group.items.map(txRow).join("")}</div>
-      </div>`).join("");
-  }
+  const filtered = searching || ui.category !== "" || ui.filter !== "Todas";
+  setHidden("#activity-list", rows.length === 0);
   setHidden("#activity-empty", rows.length > 0);
+  setText("#empty-text", filtered ? "Ningún movimiento coincide con los filtros." : "No hay movimientos en este mes.");
+  setHidden("#empty-add", filtered);
+  setHidden("#empty-clear", !filtered);
   setText("#count", `${rows.length} registro${rows.length === 1 ? "" : "s"}`);
+  const scope = searching ? "en todos los meses" : "";
+  const limit = rows.length > MAX_ROWS ? `se muestran los ${MAX_ROWS} más recientes` : "";
+  const total = filtered && rows.length ? `total ${signedMoney(totalsOf(rows).balance)}` : "";
+  setText("#count-note", [scope, total, limit].filter(Boolean).join(" · "));
+}
+
+function renderCategorySelect(): void {
+  const { state, ui } = store;
+  const known = [...CATEGORIES.expense, ...CATEGORIES.income].map((c) => c.name);
+  const names = [...new Set([...known, ...state.transactions.map((t) => t.category)])].sort((a, b) => a.localeCompare(b, "es"));
+  setHtml("#category-filter", `<option value="">Todas las categorías</option>${names.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join("")}`);
+  const select = document.querySelector<HTMLSelectElement>("#category-filter");
+  if (select) select.value = ui.category;
 }

@@ -1,6 +1,6 @@
 {
   "name": "control-finance",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,14 +10,17 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "test": "vitest run",
     "test:e2e": "python3 tests/e2e.py"
   },
   "dependencies": {
+    "@fontsource-variable/figtree": "^6.0.1",
     "@supabase/supabase-js": "2.118.0"
   },
   "devDependencies": {
     "typescript": "~5.9.3",
     "vite": "^8.0.0",
-    "vite-plugin-pwa": "^2.0.0"
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
   }
 }
