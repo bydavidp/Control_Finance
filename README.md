@@ -6,6 +6,8 @@ Es una **PWA**: se instala desde Safari, funciona sin conexión y se puede usar 
 
 **App en vivo:** <https://bydavidp.github.io/Control_Finance/>
 
+También se puede instalar como **app nativa de iOS**, sin Mac: [docs/app-ios.md](docs/app-ios.md).
+
 ![Inicio en computador](docs/capturas/vista-general.png)
 
 | Inicio | Movimientos | Análisis | Plan |
@@ -38,11 +40,14 @@ app/
 ├── index.html              Estructura de pantallas, hojas y acceso
 ├── vite.config.ts          Build, base de GitHub Pages y PWA
 ├── .env                    Claves públicas de Supabase (publishable key)
+├── capacitor.config.json   App de iOS (Capacitor)
+├── ios/                    Proyecto de Xcode
 ├── src/
 │   ├── main.ts             Arranque
 │   ├── events.ts           Eventos de la interfaz (delegación)
 │   ├── controller.ts       Acciones de usuario (guardar, borrar, exportar…)
 │   ├── render.ts           Dibuja la interfaz a partir del estado
+│   ├── native.ts           Diferencias entre la web y la app de iOS
 │   ├── lifecycle.ts        Sincronización periódica, bloqueo y conexión
 │   ├── domain/             Tipos, formato, cálculos, recurrentes y CSV (funciones puras)
 │   ├── store/              Estado, persistencia en localStorage y migración
@@ -71,7 +76,7 @@ app/
 
 ## Desarrollo
 
-Requisitos: Node 22 o superior.
+Requisitos: Node 22 o superior (24 para la app de iOS).
 
 ```bash
 cd app

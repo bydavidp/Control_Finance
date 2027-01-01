@@ -1,3 +1,7 @@
 node_modules/
 dist/
 .env.local
+build-ios/
+build-sim/
+salida/
+simulador.png

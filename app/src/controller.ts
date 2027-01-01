@@ -19,6 +19,7 @@ import { askConfirm } from "./ui/confirm";
 import { setTheme, type Theme } from "./ui/theme";
 import { setMsg, $ } from "./ui/dom";
 import { toast } from "./ui/toast";
+import { saveFile } from "./native";
 import type { Filter, Recurring, TabId, Transaction, TxType } from "./domain/types";
 
 const isStatic = new URLSearchParams(location.search).get("static") === "1";
@@ -279,15 +280,13 @@ export function shiftMonthBy(delta: number): void {
   notify();
 }
 
-function download(name: string, type: string, content: string): void {
-  const url = URL.createObjectURL(new Blob([content], { type }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = name;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 4000);
+async function deliver(name: string, type: string, content: string, done: string): Promise<void> {
+  try {
+    if (await saveFile(name, type, content)) toast(done);
+  } catch (error) {
+    console.error(error);
+    toast("No se pudo generar el archivo");
+  }
 }
 
 export function exportData(): void {
@@ -297,14 +296,12 @@ export function exportData(): void {
     exportedAt: new Date().toISOString(),
     state: { ...store.state, pending: [], prefsDirty: false },
   };
-  download(`control-finance-${todayISO()}.json`, "application/json", JSON.stringify(payload, null, 2));
-  toast("Copia de seguridad generada");
+  void deliver(`control-finance-${todayISO()}.json`, "application/json", JSON.stringify(payload, null, 2), "Copia de seguridad generada");
 }
 
 export function exportCsv(): void {
   if (!store.state.transactions.length) return toast("Aún no hay movimientos para exportar");
-  download(`movimientos-${todayISO()}.csv`, "text/csv;charset=utf-8", toCsv(store.state.transactions));
-  toast("Archivo CSV generado");
+  void deliver(`movimientos-${todayISO()}.csv`, "text/csv;charset=utf-8", toCsv(store.state.transactions), "Archivo CSV generado");
 }
 
 export function importFile(file: File): void {

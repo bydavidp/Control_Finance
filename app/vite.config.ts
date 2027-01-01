@@ -2,7 +2,7 @@ import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
 export default defineConfig(({ command, mode }) => ({
-  base: command === "build" && mode !== "test" ? "/Control_Finance/" : "/",
+  base: command === "build" && mode !== "test" && mode !== "ios" ? "/Control_Finance/" : "/",
   build: {
     target: "es2022",
     sourcemap: false,
@@ -10,6 +10,8 @@ export default defineConfig(({ command, mode }) => ({
   },
   plugins: [
     VitePWA({
+      // En la app de iOS los archivos ya van dentro: un service worker sobra.
+      disable: mode === "ios",
       registerType: "autoUpdate",
       includeAssets: ["icon-180.png", "icon-192.png", "icon-512.png"],
       manifest: {

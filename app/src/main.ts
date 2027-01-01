@@ -50,7 +50,7 @@ function boot(): void {
   registerSW({ immediate: true });
 }
 
-if (import.meta.env.MODE !== "production") {
+if (import.meta.env.MODE !== "production" && import.meta.env.MODE !== "ios") {
   (window as unknown as { __cf: unknown }).__cf = { store, cloud, renderGate };
 }
 

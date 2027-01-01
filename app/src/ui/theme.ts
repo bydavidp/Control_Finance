@@ -1,3 +1,5 @@
+import { syncStatusBar } from "../native";
+
 export type Theme = "auto" | "light" | "dark";
 
 const KEY = "cf.theme";
@@ -15,6 +17,7 @@ function apply(): void {
   document.documentElement.dataset.theme = resolved;
   const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", bg);
+  void syncStatusBar(resolved);
 }
 
 export function setTheme(theme: Theme): void {
