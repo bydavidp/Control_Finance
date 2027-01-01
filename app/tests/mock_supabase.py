@@ -73,8 +73,11 @@ def filtered_transactions(uid, query):
         rows = [t for t in rows if t["id"] == target]
     order = query.get("order", ["date.desc,created_at.desc"])[0]
     keys = [piece.split(".") for piece in order.split(",")]
+    rows.sort(key=lambda t: t["id"])
     rows.sort(key=lambda t: t["date"], reverse=True)
-    return rows
+    offset = int(query.get("offset", ["0"])[0])
+    limit = min(1000, int(query.get("limit", ["1000"])[0]))
+    return rows[offset:offset + limit]
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -264,7 +267,7 @@ class Handler(BaseHTTPRequestHandler):
             payload = self.body()
             prof = DB["profiles"].setdefault(uid, {"id": uid, "name": "David", "goal": 2000000,
                                                    "quick_token_hash": None})
-            prof.update({k: v for k, v in payload.items() if k in ("name", "goal", "quick_token_hash")})
+            prof.update({k: v for k, v in payload.items() if k in ("name", "goal", "quick_token_hash", "prefs")})
             return self.reply_rows([prof])
 
         return self.send_json(404, {"message": "No encontrado"})
@@ -281,7 +284,7 @@ class Handler(BaseHTTPRequestHandler):
             prof = DB["profiles"].get(uid)
             if not prof:
                 return self.send_json(404, {"message": "Sin perfil"})
-            prof.update({k: v for k, v in payload.items() if k in ("name", "goal", "quick_token_hash")})
+            prof.update({k: v for k, v in payload.items() if k in ("name", "goal", "quick_token_hash", "prefs")})
             return self.send_json(204)
         return self.send_json(404, {"message": "No encontrado"})
 

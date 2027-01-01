@@ -6,17 +6,28 @@ Es una **PWA**: se instala desde Safari, funciona sin conexión y se puede usar 
 
 **App en vivo:** <https://bydavidp.github.io/Control_Finance/>
 
+![Inicio en computador](docs/capturas/vista-general.png)
+
+| Inicio | Movimientos | Análisis | Plan |
+| --- | --- | --- | --- |
+| ![Inicio](docs/capturas/iphone-home.png) | ![Movimientos](docs/capturas/iphone-movimientos.png) | ![Análisis](docs/capturas/iphone-analisis.png) | ![Plan](docs/capturas/iphone-plan.png) |
+
 ## Funciones
 
-- Ingresos y gastos con monto, categoría, descripción y fecha.
-- Balance del mes, comparación con el mes anterior y gastos por semana.
-- Movimientos por mes, filtros y detalle con eliminación.
-- Meta de ahorro con progreso.
+- Ingresos y gastos con monto, categoría, descripción y fecha. Se pueden **editar, duplicar y eliminar** (con opción de deshacer).
+- **Búsqueda** en todos los meses y filtros por tipo y categoría.
+- **Análisis:** ingresos y gastos de seis meses, distribución por categoría, ritmo de gasto frente al mes anterior y calendario de gasto diario.
+- **Presupuestos** por categoría, con aviso al llegar al 80 % y al superarlos.
+- **Movimientos recurrentes** que se registran solos cada mes.
+- Meta de ahorro y cuánto puedes gastar por día para cumplirla.
+- Las comparaciones del mes en curso se hacen hasta el mismo día del mes anterior.
+- Diseño adaptado a teléfono, tableta y computador, con tema claro, oscuro o automático.
 - **Cuenta y nube (opcional):** registro con nombre, inicio de sesión, recuperación de contraseña y sincronización con Supabase.
 - **PIN de 4 dígitos** por dispositivo, con bloqueo automático al salir de la app.
 - **Atajo de iOS** para agregar gastos desde el Centro de Control.
 - **Widget de saldo** con Scriptable (ver [docs/widget-scriptable.md](docs/widget-scriptable.md)).
-- Copia de seguridad en JSON (exportar e importar).
+- Copia de seguridad en JSON (exportar e importar) y exportación a Excel (CSV).
+- Atajos de teclado en computador: `N` agrega un movimiento y `/` busca.
 
 ## Arquitectura
 
@@ -33,26 +44,29 @@ app/
 │   ├── controller.ts       Acciones de usuario (guardar, borrar, exportar…)
 │   ├── render.ts           Dibuja la interfaz a partir del estado
 │   ├── lifecycle.ts        Sincronización periódica, bloqueo y conexión
-│   ├── domain/             Tipos, formato y cálculos (funciones puras)
+│   ├── domain/             Tipos, formato, cálculos, recurrentes y CSV (funciones puras)
 │   ├── store/              Estado, persistencia en localStorage y migración
 │   ├── cloud/              Cliente Supabase, cola de sincronización, tokens
 │   ├── auth/               Sesión, recuperación, PIN y pantalla de acceso
-│   ├── ui/                 Componentes: hojas, acceso, iconos y avisos
-│   ├── views/              Inicio, movimientos y perfil
+│   ├── ui/                 Componentes: gráficos SVG, hojas, diálogos, tema y avisos
+│   ├── views/              Inicio, movimientos, análisis, plan y perfil
 │   └── styles/             Tokens de diseño, base, componentes y pantallas
-└── tests/                  Pruebas de extremo a extremo (Selenium)
+└── tests/                  Unitarias (Vitest) y de extremo a extremo (Selenium)
 ```
 
 ### Diseño visual
 
 - Tokens de color, espaciado y radios en `src/styles/tokens.css`.
-- **Tema claro y oscuro** según la configuración del sistema del iPhone.
+- **Tema claro y oscuro**, automático o elegido en Perfil.
+- Los colores de los gráficos están validados para daltonismo en ambos temas. Si cambias uno, vuelve a comprobarlos.
 - Números con cifras tabulares, áreas seguras de iPhone y campos de 16 px para que iOS no haga zoom.
 
 ### Datos
 
 - El estado vive en `localStorage` con la clave `controlfinance.v1`. Es la fuente de verdad sin cuenta y la caché con cuenta.
 - Con cuenta, los cambios se encolan y se envían a Supabase. Si no hay conexión, se reintentan al volver.
+- Presupuestos y recurrentes se sincronizan en `profiles.prefs`. Si esa columna no existe, la app sigue funcionando y los guarda solo en el dispositivo.
+- Si entra otra cuenta en el mismo dispositivo, los datos de cada una se guardan por separado.
 - Los datos de versiones anteriores se conservan: la clave y el formato no cambiaron.
 
 ## Desarrollo
@@ -71,6 +85,12 @@ Para trabajar sin nube, usa `npm run dev:offline` (puerto 5175).
 
 ## Pruebas
 
+Las pruebas unitarias cubren los cálculos, los recurrentes y la lectura de datos guardados:
+
+```bash
+cd app && npm test
+```
+
 Las pruebas de extremo a extremo usan un mock de Supabase y Chromium con Selenium:
 
 ```bash
@@ -87,14 +107,14 @@ cd app && npm run dev:offline
 cd app && python3 tests/e2e.py
 ```
 
-Las pruebas cubren registro con nombre, mostrar contraseña, alta, filtros, meses, eliminación, ajustes, PIN, recuperación, layout en tres tamaños y modo sin nube.
+Las pruebas cubren registro con nombre, mostrar contraseña, alta, filtros, meses, eliminación, ajustes, PIN, recuperación, layout en tres tamaños, modo sin nube, presupuestos, recurrentes, análisis y sincronización entre cuentas y dispositivos.
 
 ## Configurar la nube (Supabase)
 
 La app funciona sin nube. Para activarla:
 
 1. Crea un proyecto gratuito en <https://supabase.com/>.
-2. En **SQL Editor → New query**, pega todo `supabase/schema.sql` y ejecuta **Run**. Es idempotente.
+2. En **SQL Editor → New query**, pega todo `supabase/schema.sql` y ejecuta **Run**. Es idempotente. **Si ya lo habías ejecutado antes de la versión 0.4, ejecútalo otra vez** para sincronizar presupuestos y recurrentes.
 3. En **Authentication → Sign In / Providers → Email**, deja el proveedor **activado**. Si quieres entrar sin confirmar el correo, desactiva **Confirm email**.
 4. En **Authentication → URL Configuration**:
    - **Site URL:** `https://bydavidp.github.io/Control_Finance/`
@@ -136,8 +156,8 @@ Con cuenta, los datos se guardan en **tu** proyecto de Supabase y están protegi
 
 ## Hoja de ruta
 
-- [ ] Presupuestos por categoría.
-- [ ] Movimientos recurrentes y búsqueda.
+- [x] Presupuestos por categoría.
+- [x] Movimientos recurrentes y búsqueda.
 - [ ] Open finance en Colombia con Belvo (conciliación bancaria).
 - [ ] Widget nativo con WidgetKit (requiere app SwiftUI).
 

@@ -35,7 +35,8 @@ button:disabled {
   cursor: default;
 }
 
-input {
+input,
+select {
   font: inherit;
   color: inherit;
 }
@@ -43,21 +44,26 @@ input {
 h1,
 h2,
 h3,
-p {
+p,
+dl,
+dd,
+ul {
   margin: 0;
+  padding: 0;
 }
 
 h1 {
-  font-size: 28px;
-  font-weight: 750;
-  letter-spacing: -0.6px;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
   line-height: 1.15;
 }
 
 h2 {
-  font-size: 17px;
-  font-weight: 700;
-  letter-spacing: -0.2px;
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
 }
 
 svg {
@@ -74,8 +80,7 @@ svg {
 :focus-visible {
   outline: none;
   box-shadow: var(--focus);
-  border-radius: 12px;
-}
+  }
 
 .tabular {
   font-variant-numeric: tabular-nums;
@@ -83,17 +88,19 @@ svg {
 
 .app {
   position: relative;
-  width: 100%;
-  max-width: var(--max-w);
   min-height: 100dvh;
-  margin: 0 auto;
 }
 
 .main {
   height: 100dvh;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding: calc(env(safe-area-inset-top) + 14px) 18px calc(var(--tab-h) + env(safe-area-inset-bottom) + 36px);
+  padding: calc(env(safe-area-inset-top) + 16px) 16px calc(var(--tab-h) + env(safe-area-inset-bottom) + 32px);
+}
+
+.screen {
+  max-width: 620px;
+  margin: 0 auto;
 }
 
 .screen {
@@ -102,17 +109,22 @@ svg {
 
 .screen.active {
   display: block;
-  animation: fade-up 0.3s var(--ease) both;
+  animation: fade-up 0.22s var(--ease) both;
 }
 
 @keyframes fade-up {
-  from { opacity: 0; transform: translateY(6px); }
+  from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: none; }
 }
 
 @keyframes sheet-in {
   from { transform: translateY(100%); }
   to { transform: none; }
+}
+
+@keyframes pop-in {
+  from { opacity: 0; transform: translate(-50%, calc(-50% + 10px)); }
+  to { opacity: 1; transform: translate(-50%, -50%); }
 }
 
 @keyframes shake {

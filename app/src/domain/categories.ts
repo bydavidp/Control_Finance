@@ -1,29 +1,39 @@
 import type { CategoryDef, TxType } from "./types";
 
+// Los colores son tokens (tokens.css) con un paso propio para cada tema.
+// La paleta se validó para daltonismo en el orden de COLOR_ORDER.
+const OTHER: CategoryDef = { name: "Otros", color: "var(--cat-other)", icon: "dots" };
+
 export const CATEGORIES: Record<TxType, CategoryDef[]> = {
   expense: [
-    { name: "Comida", color: "#F5B94A" },
-    { name: "Transporte", color: "#4FC3F7" },
-    { name: "Hogar", color: "#A78BFA" },
-    { name: "Ocio", color: "#FB923C" },
-    { name: "Salud", color: "#34D399" },
-    { name: "Compras", color: "#F472B6" },
-    { name: "Otros", color: "#94A3B8" },
+    { name: "Comida", color: "var(--cat-2)", icon: "food" },
+    { name: "Transporte", color: "var(--cat-1)", icon: "car" },
+    { name: "Hogar", color: "var(--cat-8)", icon: "house" },
+    { name: "Servicios", color: "var(--cat-4)", icon: "bolt" },
+    { name: "Salud", color: "var(--cat-3)", icon: "heart" },
+    { name: "Compras", color: "var(--cat-5)", icon: "bag" },
+    { name: "Educación", color: "var(--cat-6)", icon: "book" },
+    { name: "Ocio", color: "var(--cat-7)", icon: "ticket" },
+    OTHER,
   ],
   income: [
-    { name: "Salario", color: "#34D399" },
-    { name: "Freelance", color: "#5B8CFF" },
-    { name: "Ventas", color: "#F5B94A" },
-    { name: "Regalo", color: "#A78BFA" },
-    { name: "Otros", color: "#94A3B8" },
+    { name: "Salario", color: "var(--cat-3)", icon: "wallet" },
+    { name: "Freelance", color: "var(--cat-1)", icon: "laptop" },
+    { name: "Ventas", color: "var(--cat-4)", icon: "tag" },
+    { name: "Regalo", color: "var(--cat-5)", icon: "gift" },
+    OTHER,
   ],
 };
 
-export function categoriesFor(type: TxType): CategoryDef[] {
-  return CATEGORIES[type];
+const COLOR_ORDER = ["1", "2", "3", "4", "5", "6", "7", "8", "other"].map((k) => `var(--cat-${k})`);
+
+export const categoriesFor = (type: TxType): CategoryDef[] => CATEGORIES[type];
+
+export function categoryDef(type: TxType, name: string): CategoryDef {
+  return CATEGORIES[type].find((c) => c.name === name) ?? { ...OTHER, name };
 }
 
-export function categoryColor(type: TxType, name: string): string {
-  const list = CATEGORIES[type];
-  return (list.find((c) => c.name === name) ?? list[list.length - 1] ?? { color: "#94A3B8" }).color;
-}
+export const categoryColor = (type: TxType, name: string): string => categoryDef(type, name).color;
+
+/** Posición del color en la paleta: los segmentos vecinos de la dona siguen este orden. */
+export const colorRank = (color: string): number => COLOR_ORDER.indexOf(color);

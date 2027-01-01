@@ -12,6 +12,16 @@ export function setText(sel: string, text: string): void {
   if (el && el.textContent !== text) el.textContent = text;
 }
 
+const htmlCache = new WeakMap<Element, string>();
+
+/** Actualiza el HTML solo si cambió: conserva el foco y no repite animaciones. */
+export function setHtml(sel: string, html: string): void {
+  const el = document.querySelector(sel);
+  if (!el || htmlCache.get(el) === html) return;
+  htmlCache.set(el, html);
+  el.innerHTML = html;
+}
+
 export function setHidden(sel: string, hidden: boolean): void {
   const el = document.querySelector<HTMLElement>(sel);
   if (el) el.hidden = hidden;
@@ -19,7 +29,8 @@ export function setHidden(sel: string, hidden: boolean): void {
 
 export function setInputValue(sel: string, value: string): void {
   const el = document.querySelector<HTMLInputElement>(sel);
-  if (el && document.activeElement !== el && el.value !== value) el.value = value;
+  // Lo que se está escribiendo no se pisa con una sincronización.
+  if (el && !el.dataset.dirty && document.activeElement !== el && el.value !== value) el.value = value;
 }
 
 export function setMsg(sel: string, text: string, tone: "" | "ok" | "error" = ""): void {

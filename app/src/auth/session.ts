@@ -1,5 +1,6 @@
 import type { Session } from "@supabase/supabase-js";
 import { notify, store, persist } from "../store/store";
+import { claimLocalData } from "../store/owner";
 import { toast } from "../ui/toast";
 import { supabase, siteUrl } from "../cloud/client";
 import { cloud, setStatus } from "../cloud/status";
@@ -41,9 +42,10 @@ export async function onSignedIn(session: Session | null): Promise<void> {
   cloud.uid = session.user.id;
   cloud.email = session.user.email ?? "";
   localStorage.setItem("cf.lastEmail", cloud.email);
-  setStatus("connecting");
 
   try {
+    claimLocalData(session.user.id);
+    setStatus("connecting");
     await bootstrapCloud();
     setStatus("synced");
     notify();
@@ -67,6 +69,7 @@ export function onSignedOut(): void {
   cloud.quickToken = "";
   cloud.hasQuickToken = false;
   cloud.lastSync = null;
+  cloud.prefsSupported = null;
   cloud.connecting = false;
   cloud.syncing = false;
   cloud.syncAgain = false;
@@ -108,6 +111,7 @@ export async function signUpWithPassword(email: string, password: string, name: 
       message: "Cuenta creada. Revisa tu correo para confirmarla y luego inicia sesión.",
     };
   }
+  claimLocalData(data.session.user.id);
   store.state.settings.name = name;
   persist();
   unlockApp();

@@ -15,6 +15,9 @@ create table if not exists public.profiles (
   created_at timestamptz not null default now()
 );
 
+-- Presupuestos y movimientos recurrentes (se añadió en la versión 0.4).
+alter table public.profiles add column if not exists prefs jsonb;
+
 create unique index if not exists profiles_quick_token_hash_key
   on public.profiles (quick_token_hash)
   where quick_token_hash is not null;

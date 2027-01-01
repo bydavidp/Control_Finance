@@ -1,5 +1,5 @@
-import type { AppState, PendingOp, Transaction } from "../domain/types";
-import { todayISO, uid } from "../domain/format";
+import type { AppState, PendingOp, Prefs, Recurring, Transaction } from "../domain/types";
+import { currentMonth, isUuid, shiftMonth, todayISO, uid } from "../domain/format";
 
 export const STORAGE_KEY = "controlfinance.v1";
 
@@ -10,7 +10,47 @@ export function defaultState(): AppState {
     settings: { name: "David", goal: 2000000 },
     transactions: [],
     pending: [],
+    prefs: { budgets: {}, recurring: [] },
+    prefsDirty: false,
   };
+}
+
+function normalizeRecurring(r: unknown): Recurring | null {
+  const tx = normalizeTransaction(r);
+  if (!tx) return null;
+  const raw = r as Record<string, unknown>;
+  const { id, type, amount, category, note } = tx;
+  return {
+    id, type, amount, category, note,
+    day: Math.min(31, Math.max(1, Math.round(Number(raw.day)) || 1)),
+    lastMonth: typeof raw.lastMonth === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(raw.lastMonth)
+      ? raw.lastMonth
+      : shiftMonth(currentMonth(), -1),
+    active: raw.active !== false,
+  };
+}
+
+export function normalizePrefs(raw: unknown): Prefs {
+  const data = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const budgets: Record<string, number> = {};
+  for (const [name, value] of Object.entries(data.budgets && typeof data.budgets === "object" ? data.budgets : {})) {
+    const limit = Math.round(Number(value));
+    if (limit > 0 && Number.isFinite(limit)) budgets[name.slice(0, 24)] = limit;
+  }
+  const recurring = (Array.isArray(data.recurring) ? data.recurring : [])
+    .map(normalizeRecurring)
+    .filter((r): r is Recurring => r !== null);
+  return { budgets, recurring };
+}
+
+/** La nube solo acepta UUID; una copia editada a mano puede traer otros ids o repetidos. */
+export function withValidIds(list: Transaction[]): Transaction[] {
+  const seen = new Set<string>();
+  return list.map((t) => {
+    const id = isUuid(t.id) && !seen.has(t.id) ? t.id : uid();
+    seen.add(id);
+    return id === t.id ? t : { ...t, id };
+  });
 }
 
 function normalizeTransaction(t: unknown): Transaction | null {
@@ -56,22 +96,31 @@ export function normalizeState(raw: unknown): AppState | null {
     },
     transactions,
     pending,
+    prefs: normalizePrefs(data.prefs),
+    prefsDirty: data.prefsDirty === true,
   };
 }
 
-export function loadState(): AppState | null {
+export function loadState(key = STORAGE_KEY): AppState | null {
+  let raw: string | null = null;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? normalizeState(JSON.parse(raw)) : null;
+    raw = localStorage.getItem(key);
+    if (!raw) return null;
+    const state = normalizeState(JSON.parse(raw));
+    if (state) return state;
   } catch (error) {
     console.warn("No se pudo leer el almacenamiento:", error);
-    return null;
   }
+  // Datos ilegibles: se guarda una copia antes de empezar de cero.
+  try {
+    if (raw) localStorage.setItem(key + ".danado", raw);
+  } catch { /* sin espacio */ }
+  return null;
 }
 
-export function saveState(state: AppState): boolean {
+export function saveState(state: AppState, key = STORAGE_KEY): boolean {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    localStorage.setItem(key, JSON.stringify(state));
     return true;
   } catch (error) {
     console.error(error);
