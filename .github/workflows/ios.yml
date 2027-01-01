@@ -45,27 +45,70 @@ jobs:
         run: |
           mkdir -p salida/Payload
           cp -R build-ios/Build/Products/Release-iphoneos/App.app salida/Payload/
+          APP=salida/Payload/App.app
+          test -f "$APP/public/index.html"
+          test -f "$APP/Assets.car"
+          lipo "$APP/App" -verify_arch arm64
           (cd salida && zip -qry ControlFinance.ipa Payload)
-          ls -lh salida/ControlFinance.ipa
+          leer() { /usr/libexec/PlistBuddy -c "Print :$1" "$APP/Info.plist"; }
+          echo "::notice title=IPA::$(leer CFBundleIdentifier) $(leer CFBundleShortVersionString) ($(leer CFBundleVersion)), iOS $(leer MinimumOSVersion) o superior, $(du -h salida/ControlFinance.ipa | cut -f1)"
       - uses: actions/upload-artifact@v4
         with:
           name: ControlFinance-ipa
           path: app/salida/ControlFinance.ipa
           if-no-files-found: error
           retention-days: 30
-      - name: Abrir en el simulador
+
+  simulador:
+    runs-on: macos-26
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - run: npm run build:ios
+      - name: Elegir e iniciar el simulador
+        run: |
+          UDID=$(xcrun simctl list devices available -j | node -p "
+            Object.values(JSON.parse(require('fs').readFileSync(0)).devices).flat().filter(d => d.name.startsWith('iPhone')).at(-1).udid")
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+      - name: Compilar para el simulador
         run: |
           xcodebuild build -project ios/App/App.xcodeproj -scheme App -configuration Debug \
-            -destination 'generic/platform=iOS Simulator' -derivedDataPath build-sim CODE_SIGNING_ALLOWED=NO -quiet
-          UDID=$(xcrun simctl list devices available -j | node -p "
-            Object.values(JSON.parse(require('fs').readFileSync(0)).devices).flat().find(d => d.name.startsWith('iPhone')).udid")
-          xcrun simctl bootstatus "$UDID" -b
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build-sim \
+            ARCHS=arm64 CODE_SIGNING_ALLOWED=NO -quiet
+      - name: Esperar el arranque
+        timeout-minutes: 8
+        run: xcrun simctl bootstatus "$UDID"
+      - name: Instalar y abrir
+        timeout-minutes: 5
+        run: |
           xcrun simctl install "$UDID" build-sim/Build/Products/Debug-iphonesimulator/App.app
           xcrun simctl launch "$UDID" com.bydavidp.controlfinance
-          sleep 20
-          xcrun simctl io "$UDID" screenshot simulador.png
-          # Falla si la app se cerró al arrancar.
-          xcrun simctl spawn "$UDID" launchctl list | grep com.bydavidp.controlfinance
+      - name: Comprobar que se ve la pantalla de acceso
+        timeout-minutes: 6
+        run: |
+          swiftc ios/leer-pantalla.swift -o /tmp/leer-pantalla
+          for intento in 1 2 3 4 5 6 7 8; do
+            sleep 10
+            xcrun simctl io "$UDID" screenshot simulador.png
+            texto=$(/tmp/leer-pantalla simulador.png | tr '\n' '|')
+            echo "$intento: $texto"
+            if echo "$texto" | grep -q "Inicia ses"; then
+              echo "::notice title=Simulador::$texto"
+              exit 0
+            fi
+          done
+          echo "::error title=Simulador::No apareció la pantalla de acceso. Texto visible: $texto"
+          exit 1
       - uses: actions/upload-artifact@v4
         if: always()
         with:
